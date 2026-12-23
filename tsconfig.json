@@ -1,3 +1,3 @@
 { "compilerOptions": { "target": "ES2022", "module": "ESNext", "moduleResolution": "Bundler", "jsx": "react-jsx", "strict": true,
   "noUnusedLocals": true, "noUnusedParameters": true, "skipLibCheck": true, "lib": ["ES2023","DOM","DOM.Iterable"], "types": ["node","vite/client"], "noEmit": true, "isolatedModules": true, "resolveJsonModule": true },
-  "include": ["src","server","shared","api","supabase","tests","vite.config.ts"] }
+  "include": ["src","server","shared","database","tests","vite.config.ts"] }

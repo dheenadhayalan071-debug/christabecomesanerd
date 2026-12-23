@@ -15,7 +15,7 @@ function useSignedIn() {
   const qc = useQueryClient();
   useEffect(() => {
     let was: string | null = null;
-    const check = async () => { const t = await getToken(); if (was && !t) qc.clear(); was = t; set(!!t); };
+    const check = async () => { const t = getToken(); if (was && !t) qc.clear(); was = t; set(!!t); };
     void check();
     return onAuthChange(() => void check());
   }, [qc]);
@@ -34,7 +34,6 @@ const NotFound = () => <div className="py-20 text-center"><h1 className="text-2x
 
 const privateRouter = createBrowserRouter([
   { element: <Guard needOnboarded={false} />, children: [{ path: '/welcome', element: page(() => import('./pages/Onboarding')) }] },
-  { path: '/reset', element: page(() => import('./pages/ResetPassword')) },
   { element: <Guard />, children: [
     { path: '/quiz/:id', element: page(() => import('./pages/Quiz')) },
     { path: '/exam/:id', element: page(() => import('./pages/Exam')) },

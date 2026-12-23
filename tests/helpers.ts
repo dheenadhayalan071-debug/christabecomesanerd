@@ -10,13 +10,13 @@ export async function world(o: { approve?: boolean; wrap?: (raw: PGlite) => Prom
   const base = await localDb(); const db = o.wrap ? await o.wrap(base.raw) : base;
   if (o.approve !== false) { await base.query(`update lessons set review_status='approved'`); await base.query(`update questions set review_status='approved'`); }
   const clock = { now: new Date('2026-12-23T04:00:00Z') }; const llm: World['llm'] = { current: null };
-  const deps = { db, verify: async (t: string) => t === 'bad' ? null : { id: t }, get llm() { return llm.current; }, now: () => new Date(clock.now) };
+  const deps = { db, codes: { signupCode: null, ownerCode: null }, verify: async (t: string) => t === 'bad' ? null : { id: t }, get llm() { return llm.current; }, now: () => new Date(clock.now) };
   const app = createApp(deps);
   const as = (id: string): Client => async (method, path, body) => {
     const r = await app.fetch(new Request(`http://x/api${path}`, { method, headers: { ...(id ? { authorization: `Bearer ${id}` } : {}), 'content-type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) }));
     const text = await r.text(); return { status: r.status, data: JSON.parse(text), text };
   };
-  const user = async (name: string, role = 'student') => { const [u] = await base.query(`insert into auth.users(email, raw_user_meta_data) values ($1, jsonb_build_object('display_name', $2::text)) returning id`, [`${name}@t.test`, name]); await base.query('update profiles set role=$2 where id=$1', [u.id, role]); return u.id as string; };
+  const user = async (name: string, role = 'student') => { const [u] = await base.query(`insert into users(email, password_hash) values ($1, 'x') returning id`, [`${name}@t.test`]); await base.query('insert into profiles(id, display_name, role) values ($1,$2,$3)', [u.id, name, role]); return u.id as string; };
   return { db: base, raw: base.raw, clock, llm, as, user, advance: (d) => { clock.now = new Date(+clock.now + d * 86_400_000); } };
 }
 export async function onboard(c: Client) {

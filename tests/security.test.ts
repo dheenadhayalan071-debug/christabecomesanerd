@@ -3,7 +3,6 @@ import { onboard, play, world, type Client, type World } from './helpers';
 
 let w: World, a: Client, b: Client, ida: string, idb: string;
 beforeAll(async () => { w = await world(); ida = await w.user('a'); idb = await w.user('b'); a = w.as(ida); b = w.as(idb); await onboard(a); await onboard(b); });
-const sql = (id: string | null, q: string) => w.raw.transaction(async (t) => { await t.query(`select set_config('request.jwt.claims', $1, true)`, [id ? JSON.stringify({ sub: id }) : '']); await t.exec(`set local role ${id ? 'authenticated' : 'anon'}`); return (await t.query(q)).rows; });
 
 describe('API', () => {
   it('needs a sign-in everywhere', async () => { for (const p of ['/me', '/dashboard', '/subjects', '/revision', '/progress', '/admin/content']) { expect((await w.as('')('GET', p)).status).toBe(401); expect((await w.as('bad')('GET', p)).status).toBe(401); } });
@@ -31,13 +30,9 @@ describe('API', () => {
 });
 describe('database rules', () => {
   it('has row security on every table', async () => { expect(await w.db.query(`select relname from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and relkind='r' and not relrowsecurity`)).toEqual([]); });
-  it('lets a student see only their own rows', async () => {
-    for (const t of ['attempts', 'mastery', 'quiz_sessions', 'xp_transactions', 'revision_queue', 'mock_attempts']) for (const r of await sql(idb, `select profile_id from ${t}`) as { profile_id: string }[]) expect(r.profile_id).toBe(idb);
-    expect(await sql(idb, 'select id from profiles')).toEqual([{ id: idb }]); expect((await sql(ida, 'select id from attempts')).length).toBeGreaterThan(0);
+  it('gives any other role nothing', async () => {
+    await w.raw.exec('create role outsider nologin; grant usage on schema public to outsider');
+    for (const t of ['users', 'sessions', 'profiles', 'question_keys', 'lessons', 'attempts']) await expect(w.raw.transaction(async (x) => { await x.exec('set local role outsider'); await x.query(`select * from ${t}`); }), t).rejects.toThrow(/permission denied/);
   });
-  it('hides keys and settings, and blocks every write', async () => {
-    for (const q of ['select * from question_keys', 'select * from app_settings', 'select * from content_versions', `update profiles set role='admin'`, `insert into xp_transactions(profile_id,action,label,amount,idempotency_key) values ('${idb}','x','x',999,'x')`, 'delete from attempts', 'update mastery set score=100', 'select handle_new_user()']) await expect(sql(idb, q), q).rejects.toThrow();
-    for (const t of ['subjects', 'lessons', 'profiles', 'questions']) await expect(sql(null, `select * from ${t}`)).rejects.toThrow(/permission denied/);
-  });
-  it('shows only approved lessons', async () => { await w.db.query(`update lessons set review_status='pending' where id='les-art-flag'`); const rows = await sql(ida, 'select id from lessons') as { id: string }[]; expect(rows).toHaveLength(22); expect(await sql(ida, `select * from lesson_chunks where lesson_id='les-art-flag'`)).toEqual([]); await w.db.query(`update lessons set review_status='approved' where id='les-art-flag'`); });
+  it('shows a student only approved lessons', async () => { await w.db.query(`update lessons set review_status='pending' where topic_id='art-flag'`); expect((await a('GET', '/topics/art-flag')).data.lesson).toBeNull(); await w.db.query(`update lessons set review_status='approved' where topic_id='art-flag'`); expect((await a('GET', '/topics/art-flag')).data.lesson).toBeTruthy(); });
 });

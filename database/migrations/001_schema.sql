@@ -1,6 +1,5 @@
 -- Christa Becomes a Nerd: core schema.
--- Rule of thumb: students may read their own rows and approved content.
--- Every write that affects marks, XP or mastery goes through the API.
+-- The API is the only client. It decides who may read or change each row.
 
 create type review_status as enum ('pending','reviewed','approved','rejected','needs_update');
 create type question_kind as enum ('mcq','assertion_reason','source','short','long','map');
@@ -11,8 +10,16 @@ create table app_settings (key text primary key, value jsonb not null);
 insert into app_settings values ('show_unreviewed_content', 'false'),
   ('internal_window', '"Most schools finish these between January and mid-February."');
 
+create table users (
+  id uuid primary key default gen_random_uuid(), email text not null unique check (email = lower(email)),
+  password_hash text not null, created_at timestamptz not null default now()
+);
+create table sessions (token_hash text primary key, user_id uuid not null references users(id) on delete cascade, expires_at timestamptz not null);
+create index on sessions(user_id);
+create table sign_in_tries (bucket text not null, window_start timestamptz not null, hits int not null default 1, primary key (bucket, window_start));
+
 create table profiles (
-  id uuid primary key references auth.users(id) on delete cascade,
+  id uuid primary key references users(id) on delete cascade,
   display_name text not null default 'Student' check (length(display_name) between 1 and 60),
   role text not null default 'student' check (role in ('student','admin')),
   daily_minutes int not null default 60 check (daily_minutes between 15 and 180),
@@ -197,11 +204,3 @@ begin
   return new;
 end $$;
 create trigger lesson_chunks_sync after insert or update of blocks on lessons for each row execute function rebuild_lesson_chunks();
-
-create function handle_new_user() returns trigger language plpgsql security definer set search_path = public as $$
-begin
-  insert into profiles(id, display_name)
-  values (new.id, coalesce(nullif(left(trim(new.raw_user_meta_data->>'display_name'), 60), ''), 'Student'));
-  return new;
-end $$;
-create trigger on_auth_user_created after insert on auth.users for each row execute function handle_new_user();

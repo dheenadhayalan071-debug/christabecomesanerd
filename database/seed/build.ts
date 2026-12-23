@@ -1,4 +1,4 @@
-// Builds supabase/seed/seed.sql. Re-running it is safe: syllabus facts are
+// Builds database/seed/seed.sql. Re-running it is safe: syllabus facts are
 // refreshed, but lessons and questions already in the database are kept.
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

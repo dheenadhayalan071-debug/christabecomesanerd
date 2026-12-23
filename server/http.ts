@@ -1,5 +1,6 @@
 import type { Context } from 'hono';
 import type { z } from 'zod';
+import type { Codes } from './accounts.js';
 import type { Db } from './db.js';
 import type { Llm } from './engines/llm.js';
 
@@ -10,11 +11,11 @@ export interface Me {
   reduceMotion: boolean; timezone: string; onboardedAt: string | null; showUnreviewed: boolean;
 }
 export interface AuthUser { id: string }
-export interface Deps { db: Db; verify: (token: string) => Promise<AuthUser | null>; llm: Llm | null; now: () => Date }
+export interface Deps { db: Db; codes: Codes; verify: (token: string) => Promise<AuthUser | null>; llm: Llm | null; now: () => Date }
 export type Env = { Variables: { me: Me; deps: Deps } };
 export type C = Context<Env>;
 
-export async function body<S extends z.ZodType>(c: C, schema: S): Promise<z.infer<S>> {
+export async function body<S extends z.ZodType>(c: Pick<Context, 'req'>, schema: S): Promise<z.infer<S>> {
   const raw = await c.req.json().catch(() => { throw new ApiErr(400, 'bad_json', 'That request wasn’t readable.'); });
   const r = schema.safeParse(raw);
   if (!r.success) { const i = r.error.issues[0]; throw new ApiErr(400, 'invalid', `Check ${i.path.join('.') || 'the request'}: ${i.message}`); }

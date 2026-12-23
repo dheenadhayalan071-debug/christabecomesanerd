@@ -4,7 +4,7 @@ import { getToken, signOut } from './auth';
 export class ApiError extends Error { constructor(message: string, public status: number, public code: string) { super(message); } }
 
 async function call<R>(method: string, path: string, body?: unknown): Promise<R> {
-  const token = await getToken();
+  const token = getToken();
   let res: Response;
   try {
     res = await fetch(`/api${path}`, {

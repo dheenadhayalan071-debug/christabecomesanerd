@@ -1,34 +1,29 @@
 # Deployment
 
-The site and API run on Vercel. Supabase holds the data and the accounts.
+The site and API run on Vercel. Neon holds the data and the accounts. Both have a free plan.
 
-1. **Supabase.** Create a project in the Mumbai region. In the SQL editor run, in this order:
-   1. `supabase/migrations/20261223000100_schema.sql`
-   2. `supabase/migrations/20261223000200_security.sql`
-   3. `supabase/seed/seed.sql` (safe to run again; it keeps teachers' edits)
-2. **Vercel.** Import this repository. Set the build command to `npm run build` if it is not detected. Add:
+1. **Vercel project.** Import this repository. No build settings are needed.
+2. **Database.** In the project, open Storage and add **Neon**. Choose the free plan and the **Singapore** region, and turn **Auth off** (this app has its own). Connect it to the project for Production, with no custom prefix. This adds `DATABASE_URL`.
+3. **Settings.** In Settings, Environment Variables, add these for Production. They are all secrets, so never give them a `VITE_` prefix.
 
-   | Variable | Where to find it |
+   | Variable | Value |
    | --- | --- |
-   | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | Supabase, API settings |
-   | `DATABASE_URL` | Supabase, Connect, Transaction pooler (port 6543) |
+   | `SIGNUP_CODE` | An invite code you make up, at least 10 characters. Needed to create the student account |
+   | `OWNER_CODE` | A different code, kept private. It creates the teacher account and resets passwords |
    | `AI_PROVIDER_API_KEY` | Optional. A key from console.groq.com |
    | `AI_MODEL` | `openai/gpt-oss-120b` |
    | `AI_BASE_URL` | `https://api.groq.com/openai/v1` |
 
-   `DATABASE_URL` and the AI key are secrets. Never give them a `VITE_` prefix.
-
-   **Cost.** All three services have a free plan. Supabase allows two active free projects per person, and pauses one after about a week without use; open it in the dashboard to restore it. Groq allows about 100 requests a day for the whole account. When that runs out, the tutor quotes the lesson notes until the next day.
-3. **Sign-in links.** In Supabase, Authentication, URL configuration, set the site URL to the Vercel address and add `<address>/reset` as a redirect.
-4. **Accounts.** Create the student and the teacher in the app, then turn off new sign-ups in Supabase. Make the teacher a reviewer:
-
-   ```sql
-   update profiles set role = 'admin' where id = (select id from auth.users where email = 'teacher@example.com');
-   ```
-5. **Content.** The teacher opens Profile, Review content, and approves each item. Until then a student sees the syllabus but no lessons. To let the student use unchecked lessons, which stay labelled:
+4. **Deploy to production.** The build creates the tables and loads the lessons. Every later release updates them and keeps teachers' edits.
+5. **Accounts.** Choose "Create an account". Use the invite code for the student and the owner code for the teacher. Then delete `SIGNUP_CODE` and redeploy to stop new sign-ups.
+6. **Content.** The teacher opens Profile, Review lessons and questions, and approves each item. Until then a student sees the syllabus but no lessons. To let the student use unchecked lessons, which stay labelled, run this in Neon's SQL editor:
 
    ```sql
    update app_settings set value = 'true' where key = 'show_unreviewed_content';
    ```
 
-**Undo a release:** promote the previous deployment in Vercel. Back up the database before running a new migration.
+**Forgotten password.** On the sign-in page choose "Forgot password" and type the owner code. No email is sent.
+
+**Limits.** Neon sleeps after 5 minutes without use and wakes by itself, so the first page can take a little longer. Groq allows about 100 requests a day for the whole account. After that the tutor quotes the lesson notes until the next day.
+
+**Undo a release.** Promote the previous deployment in Vercel. This does not undo database changes, so make a Neon branch before a release with a new migration.

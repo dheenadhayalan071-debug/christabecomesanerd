@@ -1,4 +1,4 @@
-// The deployed API talks to Supabase through postgres.js. This runs the main
+// The deployed API talks to Neon through postgres.js. This runs the main
 // writes through that driver, over a real socket, to catch encoding mistakes.
 import { PGLiteSocketServer } from '@electric-sql/pglite-socket';
 import { afterAll, expect, it } from 'vitest';

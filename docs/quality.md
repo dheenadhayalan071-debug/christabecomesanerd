@@ -1,19 +1,19 @@
 # Test report and known issues
 
-Checked 23 December 2026 on a local copy. Not yet run on a live Supabase or Vercel project, or on a real phone.
+Checked 23 December 2026 on a local copy. Not yet run on a live Neon or Vercel project, or on a real phone.
 
 ## What was checked
 
 | Area | Result |
 | --- | --- |
-| Automated tests | 47 passed. Learning rules, a full student journey, security, teacher review, and the production database driver |
+| Automated tests | 54 passed. Learning rules, accounts, a full student journey, security, teacher review, and the production database driver |
 | Browser, 375 px and 1280 px | No page errors, sideways scrolling, small buttons or WCAG A/AA violations found by axe on the screens walked |
 | Production build | Loads under its security headers, without the demo sign-in. Opens offline after one visit |
 | Dependencies | `npm audit`: none known |
 
 ## Security
 
-- Tested: every route tried signed out was refused; one student cannot open another's quiz, result, draft or revision; answers are not sent early; students cannot read answer keys or write to any table; XP pays once under parallel requests; the tutor is rate limited and is closed during a timed paper.
+- Tested: every route tried signed out was refused; one student cannot open another's quiz, result, draft or revision; answers are not sent early; any other database role has no access; passwords and session tokens are stored only as hashes; a wrong invite or owner code is refused, and guessing is slowed down; XP pays once under parallel requests; the tutor is rate limited and is closed during a timed paper.
 - Student messages go to the chosen AI provider if one is connected. Her name is not sent. Interests are.
 - Local demo sign-in is not part of the production API.
 
@@ -26,7 +26,8 @@ Checked 23 December 2026 on a local copy. Not yet run on a live Supabase or Verc
 5. **Written answers are self-marked** and labelled as estimates.
 6. **Fine Arts is set up for Painting (049).** The other papers have different syllabuses.
 7. **Model answers in Fine Arts are short.** CBSE suggests about 100 words for 2 marks and 200 for 6. The models cover every marking point in fewer words.
-8. **Offline** opens the app, but lessons and quizzes need a connection.
+8. **No password emails.** The owner resets a password with the owner code.
+9. **Offline** opens the app, but lessons and quizzes need a connection.
 
 ## Fine Arts: where the sources disagree
 

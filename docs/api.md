@@ -1,9 +1,10 @@
 # API and database
 
-Every route needs `Authorization: Bearer <Supabase token>`. Errors look like `{ "error": { "message", "code" } }`. Request and response types are in `shared/types.ts`.
+Every route except `/api/auth/*` and `/api/health` needs `Authorization: Bearer <session token>`. Errors look like `{ "error": { "message", "code" } }`. Request and response types are in `shared/types.ts`.
 
 | Route | Use |
 | --- | --- |
+| `POST /api/auth/signup`, `/login`, `/reset`, `/logout` | Accounts. The first three return a session token |
 | `GET, PATCH /api/me` | Profile, study time, exam dates |
 | `GET /api/dashboard`, `POST /api/plan/regenerate` | Today's plan; swap the topic |
 | `GET /api/subjects`, `/api/subjects/:id/chapters`, `/api/topics/:id` | Syllabus and lessons |
@@ -24,5 +25,6 @@ The blueprint's `POST /api/revision/:id/complete` is not separate: a revision is
 - **XP** has a unique key per award, so repeats and races pay once. It never goes down.
 - **Answers** sit in `question_keys`, which no student can read. The API sends a key only after that question is answered, or after the paper is submitted.
 - **Editing** content raises its version, saves the old copy and returns it to "waiting" until approved again.
-- **Row security** is on for every table. Students can read only their own rows and cannot write directly.
+- **Accounts** use scrypt password hashes. Sessions last 90 days and only a hash of the token is stored. 20 tries in 15 minutes.
+- **Row security** is on for every table with no policies. Only the API, which owns the tables, can read or write.
 - **Tutor chats** are not stored. Only the mode, topic and outcome are.

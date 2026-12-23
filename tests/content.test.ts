@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { buildSeed } from '../supabase/seed/build';
+import { buildSeed } from '../database/seed/build';
 import { onboard, world, type Client, type World } from './helpers';
 
 let w: World, s: Client, r: Client;
