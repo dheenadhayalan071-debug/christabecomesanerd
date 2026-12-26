@@ -3,18 +3,18 @@ import { buildSeed } from '../database/seed/build';
 import { onboard, world, type Client, type World } from './helpers';
 
 let w: World, s: Client, r: Client;
-beforeAll(async () => { w = await world({ approve: false }); s = w.as(await w.user('s')); r = w.as(await w.user('r', 'admin')); await onboard(s); });
+beforeAll(async () => { w = await world(); await w.db.query(`update lessons set review_status='pending' where topic_id='eco-multiplier'`); await w.db.query(`update questions set review_status='pending' where topic_id='eco-multiplier'`); await w.db.query(`update sources set review_status='pending' where id='cbseacademic'`); s = w.as(await w.user('s')); r = w.as(await w.user('r', 'admin')); await onboard(s); });
 const ask = async (message: string, mode = 'explain') => (await s('POST', '/tutor/chat', { topicId: 'eco-multiplier', mode, message, history: [] })).data;
 
 describe('review gate', () => {
   it('shows a student nothing until it is approved', async () => {
-    expect((await s('GET', '/dashboard')).data.plan).toBeNull(); expect((await s('GET', '/topics/eco-multiplier')).data).toMatchObject({ lesson: null, quizCount: 0 }); expect((await s('POST', '/quiz/start', { kind: 'topic', topicId: 'eco-multiplier' })).status).toBe(409);
+    expect((await s('GET', '/topics/eco-multiplier')).data).toMatchObject({ lesson: null, quizCount: 0 }); expect((await s('POST', '/quiz/start', { kind: 'topic', topicId: 'eco-multiplier' })).status).toBe(409);
     expect((await ask('Explain this topic simply.')).grounded).toBe(false); expect((await s('GET', '/admin/content')).status).toBe(403);
   });
   it('publishes after approval and records who and when', async () => {
-    const items = (await r('GET', '/admin/content')).data; expect(items.filter((i: any) => i.type === 'lesson')).toHaveLength(23); // eslint-disable-line
+    const items = (await r('GET', '/admin/content')).data; expect(items.filter((i: any) => i.type === 'lesson' && i.status === 'pending')).toHaveLength(1); // eslint-disable-line
     for (const i of items.filter((x: any) => /eco-multiplier/.test(x.id))) expect((await r('POST', `/admin/content/${i.type}/${i.id}/review`, { status: 'approved', version: 1, note: 'Checked' })).status).toBe(200); // eslint-disable-line
-    expect((await s('GET', '/dashboard')).data.plan.topicId).toBe('eco-multiplier'); expect((await r('GET', '/admin/content/lesson/les-eco-multiplier')).data.history[0]).toMatchObject({ status: 'approved', note: 'Checked' });
+    expect((await s('GET', '/topics/eco-multiplier')).data.lesson).toBeTruthy(); expect((await r('GET', '/admin/content/lesson/les-eco-multiplier')).data.history[0]).toMatchObject({ status: 'approved', note: 'Checked' });
   });
   it('versions an edit, hides it again, and refuses stale saves', async () => {
     const d = (await r('GET', '/admin/content/lesson/les-eco-multiplier')).data; const lesson = { ...d.lesson, title: 'The multiplier' };

@@ -41,7 +41,7 @@ describe('accounts', () => {
   it('ends a session after 90 days', async () => { clock = new Date('2026-12-24T04:00:00Z'); const { token } = (await call('/auth/login', { email: 'christa@t.test', password: 'brand-new-pass' })).data; clock = new Date('2027-03-25T04:00:00Z'); expect((await call('/me', undefined, token)).status).toBe(401); });
 });
 it('can release twice and keeps a teacher’s edit', async () => {
-  expect(ran).toEqual(['001_schema.sql', '002_security.sql']); await db.query(`update lessons set title='Edited', version=2 where id='les-art-flag'`); await db.close();
-  expect(await migrate(url)).toEqual([]); db = pgDb(url, 1); expect((await db.query(`select title from lessons where id='les-art-flag'`))[0].title).toBe('Edited'); expect((await db.query('select count(*)::int as n from lessons'))[0].n).toBe(23);
+  expect(ran).toEqual(['001_schema.sql', '002_security.sql', '003_publish_library.sql']); await db.query(`update lessons set title='Edited', version=2 where id='les-art-flag'`); await db.close();
+  expect(await migrate(url)).toEqual([]); db = pgDb(url, 1); expect((await db.query(`select title from lessons where id='les-art-flag'`))[0].title).toBe('Edited'); expect((await db.query('select count(*)::int as n from lessons'))[0].n).toBe(192);
 });
 it('checks the certificate of a hosted database', () => { expect(sslFor('postgres://a:b@ep-x-pooler.ap-southeast-1.aws.neon.tech/db?sslmode=require&channel_binding=require')).toBe('verify-full'); });

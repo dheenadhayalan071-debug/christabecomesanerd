@@ -1,15 +1,14 @@
 # Test report and known issues
 
-Checked 23 December 2026 on a local copy. Not yet run on a live Neon or Vercel project, or on a real phone.
+Checked 23 December 2026 on a local copy and in phone/desktop browser QA. Live Neon/Vercel validation is tracked separately.
 
 ## What was checked
 
 | Area | Result |
 | --- | --- |
-| Automated tests | 54 passed. Learning rules, internal account sessions, a full student journey, security, teacher review, and the production database driver |
-| Browser, 375 px and 1280 px | No page errors, sideways scrolling, small buttons or WCAG A/AA violations found by axe on the screens walked |
-| Production build | Loads under its security headers, without a sign-in or sign-up screen. Opens offline after one visit |
-| Dependencies | `npm audit`: none known |
+| Automated tests | 60 passed. Learning rules, internal account sessions, a full student journey, security, teacher review, source mappings, library publication, and the production database driver |
+| Browser, 375 px and 1280 px | No problems found on the screens walked, including the expanded library, quizzes, tutor, and review screen |
+| Production build | `npm run build` passed typecheck, Vite, and the Vercel output packaging step |
 
 ## Security
 
@@ -21,14 +20,15 @@ Checked 23 December 2026 on a local copy. Not yet run on a live Neon or Vercel p
 
 ## Known issues
 
-1. **Fine Arts is complete; the rest is not.** All 15 Fine Arts topics have lessons. The other four subjects have two each. Their other topics show the syllabus only.
-2. **No teacher has checked the content.** All lessons and questions are waiting.
-3. **Four full mocks are locked** until there are enough approved questions. The full Painting paper opens once the Fine Arts questions are approved. Short papers work.
-4. **The AI tutor has only been tested with a stand-in,** not a real provider.
-5. **Written answers are self-marked** and labelled as estimates.
-6. **Fine Arts is set up for Painting (049).** The other papers have different syllabuses.
-7. **Model answers in Fine Arts are short.** CBSE suggests about 100 words for 2 marks and 200 for 6. The models cover every marking point in fewer words.
-8. **Offline** opens the app, but lessons and quizzes need a connection.
+1. **The library now covers 192 topics:** 23 authored sets and 169 generated sets. The one-time migration approves only those built-in IDs; later edits and unrelated pending teacher content remain gated. Generated summaries should still be checked by a teacher before being relied on for examinations.
+2. **Four full mocks remain locked** until there are enough approved questions. The full Painting paper is available; short papers work.
+3. **The AI tutor has only been tested with a stand-in,** not a real provider. Without a provider, it uses lesson notes and says so.
+4. **Written answers are self-marked** and labelled as estimates.
+5. **Fine Arts is set up for Painting (049).** The other papers have different syllabuses.
+6. **Model answers in Fine Arts are short.** CBSE suggests about 100 words for 2 marks and 200 for 6. The models cover every marking point in fewer words.
+7. **Offline** opens the app, but lessons and quizzes need a connection.
+
+See [the official source audit](sources.md) for the verified book/class mappings and chapter-file corrections.
 
 ## Fine Arts: where the sources disagree
 

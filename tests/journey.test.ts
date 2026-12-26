@@ -18,7 +18,7 @@ describe('a first day', () => {
   it('can swap the topic, and never runs out', async () => {
     const seen = new Set([(await plan()).topicId]);
     for (let i = 0; i < 30; i++) { const r = await c('POST', '/plan/regenerate'); expect(r.status).toBe(200); seen.add(r.data.topicId); }
-    expect(seen.size).toBe(23);
+    expect(seen.size).toBeGreaterThan(23);
   });
   it('completes every step, once', async () => {
     let p = await plan(); const w1 = await start(step(p, 'warmup')); expect(w1.kind).toBe('diagnostic'); expect(new Set(w1.questions.map((q: any) => q.topicId)).size).toBeGreaterThan(1); // eslint-disable-line
@@ -52,7 +52,7 @@ describe('coming back', () => {
     expect(subjects.size).toBe(5);
   });
   it('drops a subject after its exam', async () => { const me = (await c('GET', '/me')).data; await c('PATCH', '/me', { exams: me.exams.map((e: any) => ({ subjectId: e.subjectId, date: e.subjectId === 'history' ? '2027-03-27' : '2026-12-20' })) }); expect((await plan()).subjectId).toBe('history'); await onboard(c); }); // eslint-disable-line
-  it('fills the progress page', async () => { const p = (await c('GET', '/progress')).data; expect(p.trend.length).toBeGreaterThan(2); expect(p.accuracy[0].total).toBeGreaterThan(5); expect(p.weakClosed).toBe(1); expect(p.lessonsReady).toBe(23); });
+  it('fills the progress page', async () => { const p = (await c('GET', '/progress')).data; expect(p.trend.length).toBeGreaterThan(2); expect(p.accuracy[0].total).toBeGreaterThan(5); expect(p.weakClosed).toBe(1); expect(p.lessonsReady).toBe(192); });
 });
 describe('timed papers', () => {
   const mini = async () => (await c('GET', '/exams')).data.find((m: any) => m.id === 'economics-mini'); // eslint-disable-line

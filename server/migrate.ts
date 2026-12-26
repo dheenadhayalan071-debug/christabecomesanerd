@@ -8,6 +8,7 @@ import { ensureChrista } from './christa.js';
 import { sslFor, type Q } from './db.js';
 
 const folder = new URL('../database/migrations/', import.meta.url);
+export const PUBLISH_MIGRATION = '003_publish_library.sql';
 export const migrations = () => readdirSync(folder).filter((f) => f.endsWith('.sql')).sort().map((name) => ({ name, sql: readFileSync(new URL(name, folder), 'utf8') }));
 
 export async function migrate(url: string): Promise<string[]> {
@@ -18,7 +19,13 @@ export async function migrate(url: string): Promise<string[]> {
       await t`create table if not exists schema_migrations (name text primary key, ran_at timestamptz not null default now())`;
       await t`alter table schema_migrations enable row level security`;
       const done = new Set((await t`select name from schema_migrations`).map((r) => r.name as string)); const names: string[] = [];
-      for (const m of migrations()) if (!done.has(m.name)) { await t.unsafe(m.sql); await t`insert into schema_migrations(name) values (${m.name})`; names.push(m.name); }
+      for (const m of migrations()) if (!done.has(m.name)) {
+        // Seed before the one-time publication migration. New rows start pending;
+        // this migration approves only the explicit built-in IDs. On later runs
+        // the final seed below preserves every existing review state.
+        if (m.name === PUBLISH_MIGRATION) await t.unsafe(buildSeed({ transaction: false }));
+        await t.unsafe(m.sql); await t`insert into schema_migrations(name) values (${m.name})`; names.push(m.name);
+      }
       return names;
     });
     await sql.unsafe(buildSeed());

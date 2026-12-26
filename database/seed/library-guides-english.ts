@@ -1,0 +1,67 @@
+import { guide, type Guide } from './library-types';
+
+export const ENGLISH_GUIDES: Record<string, Guide> = {
+  'english:1:A': guide('cbse-eng', 'English Core (301), Reading Skills: Unseen Passages',
+    'Unseen-passage questions test careful reading, inference and use of evidence.',
+    ['Identify the main idea and supporting details.', 'Notice tone, purpose and the writer’s attitude.', 'Use words and details from the passage as evidence.', 'Answer the exact task rather than adding outside knowledge.'],
+    'If a question asks for the writer’s attitude, choose words that show tone and support the choice with a phrase from the passage.',
+    [
+      'Read for the main idea, supporting details and tone; use evidence from the passage rather than outside knowledge.',
+      'For a case-based passage, interpret data, identify the issue and support your answer with details from the text.',
+    ]),
+  'english:1:B': guide('cbse-eng', 'English Core (301), Creative Writing Skills',
+    'Creative writing answers are marked on format, content, language and relevance.',
+    ['Use the required format and word limit.', 'Include the essential facts asked for in the question.', 'Write clear, accurate and appropriate language.', 'Check names, dates, addresses and spelling.'],
+    'A notice about a competition needs the event, date, time, place and contact. Missing one fact can cost content marks.',
+    [
+      'A notice has a fixed format, a word limit and a clear event with date, time, place and contact.',
+      'An invitation includes event, date, time, place and contact; a reply accepts or declines politely.',
+      'A job application includes a clear subject, relevant qualifications, experience and a professional bio-data format.',
+      'A letter to the editor states an issue, gives reasons or suggestions and ends with a clear conclusion.',
+      'An article has a title, introduction, body and conclusion, with a clear audience and purpose.',
+      'A report records what happened, when, where and why, using factual and organised language.',
+    ]),
+  'english:2:F1': guide(
+    ['ncert-eng-f1', 'ncert-eng-f2', 'ncert-eng-f3', 'ncert-eng-f4', 'ncert-eng-f5', 'ncert-eng-f6', 'ncert-eng-f7', 'ncert-eng-f8'],
+    ['Flamingo, Prose: The Last Lesson by Alphonse Daudet', 'Flamingo, Prose: Lost Spring by Anees Jung', 'Flamingo, Prose: Deep Water by William Douglas', 'Flamingo, Prose: The Rattrap by Selma Lagerlöf', 'Flamingo, Prose: Indigo by Louis Fischer', 'Flamingo, Prose: Poets and Pancakes by Asokamitran', 'Flamingo, Prose: The Interview', 'Flamingo, Prose: Going Places by A. R. Barton'],
+    'Flamingo prose develops interpretation through character, setting, theme and language.',
+    ['Retell the main events in a clear sequence.', 'Identify a central theme and support it with evidence.', 'Explain how character or setting creates meaning.', 'Use point, proof and explanation in written answers.'],
+    'A strong literature answer makes a point, quotes or describes a detail, and explains what that detail reveals about the theme.',
+    [
+      'Alphonse Daudet’s The Last Lesson shows language, identity and regret during the loss of Alsace and Lorraine.',
+      'Anees Jung’s Lost Spring shows how poverty, child labour and tradition steal children’s education and childhood.',
+      'William Douglas describes a near-drowning and the gradual lessons that helped him overcome his fear of water.',
+      'Selma Lagerlöf’s The Rattrap shows a poor pedlar’s encounter with generosity and the possibility of change.',
+      'Louis Fischer’s Indigo describes Gandhi’s work with indigo peasants in Champaran and the struggle for justice.',
+      'Asokamitran’s Poets and Pancakes uses humour to show the Gemini Studios and the gap between glamour and reality.',
+      'Christopher Silvester and Umberto Eco’s interview shows how questions, context and media shape an interview.',
+      'A. R. Barton’s Going Places contrasts Sophie’s fantasies with the reality of her family and choices.',
+    ]),
+  'english:2:F2': guide(
+    ['ncert-eng-p1', 'ncert-eng-p2', 'ncert-eng-p3', 'ncert-eng-p4', 'ncert-eng-p5'],
+    ['Flamingo, Poetry: My Mother at Sixty-Six by Kamala Das', 'Flamingo, Poetry: Keeping Quiet by Pablo Neruda', 'Flamingo, Poetry: A Thing of Beauty by John Keats', 'Flamingo, Poetry: A Roadside Stand by Robert Frost', 'Flamingo, Poetry: Aunt Jennifer’s Tigers by Adrienne Rich'],
+    'Flamingo poetry uses imagery, contrast and sound to communicate emotion and ideas.',
+    ['Identify the central image or contrast.', 'Explain the speaker’s feeling or attitude.', 'Connect poetic language with the theme.', 'Support an interpretation with a phrase or image.'],
+    'Instead of saying only “the poem is sad”, identify an image such as an ageing face or a caged bird and explain the feeling it creates.',
+    [
+      'Kamala Das’s poem contrasts her mother’s ageing face with the speaker’s anxiety and love.',
+      'Pablo Neruda’s Keeping Quiet asks people to pause, reflect and reconsider their destructive actions.',
+      'John Keats’s poem says beauty gives lasting joy and offers relief from life’s difficulties.',
+      'Robert Frost’s poem portrays a roadside stand and the tension between rural need and urban indifference.',
+      'Adrienne Rich’s poem contrasts Aunt Jennifer’s stitched tigers with her constrained married life.',
+    ]),
+  'english:2:V': guide(
+    ['ncert-eng-v1', 'ncert-eng-v2', 'ncert-eng-v3', 'ncert-eng-v4', 'ncert-eng-v5', 'ncert-eng-v6'],
+    ['Vistas: The Third Level by Jack Finney', 'Vistas: The Tiger King by Kalki', 'Vistas: Journey to the End of the Earth by Tishani Doshi', 'Vistas: The Enemy by Pearl S. Buck', 'Vistas: On the Face of It by Susan Hill', 'Vistas: Memories of Childhood by Bama and Zitkala-Sa'],
+    'Vistas extends reading through fantasy, satire, travel, moral conflict and personal experience.',
+    ['Summarise the central event or conflict.', 'Identify the theme and the writer’s perspective.', 'Use a character or detail as evidence.', 'Consider how form, such as a play or travel account, shapes meaning.'],
+    'For a play, refer to what a character says and does; for a travel account, explain how the setting changes the narrator’s understanding.',
+    [
+      'Jack Finney’s The Third Level uses a mysterious station and old tickets to explore escape and wish fulfilment.',
+      'Kalki’s The Tiger King is a satire of a ruler’s obsession with tiger hunting and abuse of power.',
+      'Tishani Doshi’s Journey to the End of the Earth connects Antarctica with Earth’s geological history and human responsibility.',
+      'Pearl S. Buck’s The Enemy explores compassion across national and personal boundaries.',
+      'Susan Hill’s On the Face of It shows Derry and Mr Lamb challenging each other’s view of disability and loneliness.',
+      'Bama and Zitkala-Sa’s Memories of Childhood contrast caste humiliation with resistance to colonial schooling.',
+    ]),
+};

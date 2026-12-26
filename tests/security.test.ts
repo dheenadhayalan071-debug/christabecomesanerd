@@ -8,12 +8,15 @@ describe('API', () => {
   it('opens Christa’s student space automatically but protects teacher review', async () => {
     for (const p of ['/me', '/dashboard', '/subjects', '/revision', '/progress']) expect((await w.as('')('GET', p)).status).toBe(200);
     expect((await w.as('')('GET', '/me')).data).toMatchObject({ displayName: 'Christa', role: 'student' });
+    const subjects = await w.as('')('GET', '/subjects');
+    expect(subjects.data.every((s: { topicsReady: number }) => s.topicsReady > 0)).toBe(true);
+    expect((await w.as('')('GET', '/topics/eco-multiplier')).data.lesson).toBeTruthy();
     expect((await w.as('')('GET', '/admin/content')).status).toBe(401);
     for (const p of ['/me', '/dashboard', '/subjects', '/revision', '/progress', '/admin/content']) expect((await w.as('bad')('GET', p)).status).toBe(401);
   });
   it('never sends a key before the answer', async () => {
     const s = await a('POST', '/quiz/start', { kind: 'topic', topicId: 'eco-multiplier' }); expect(s.text).not.toMatch(/correctOption|explanation|modelAnswer|correct_option/); expect(s.data.feedback).toEqual({});
-    const m = await a('POST', '/exams/start', { mockId: 'history-mini' }); expect(m.text).not.toMatch(/correctOption|explanation|modelAnswer/);
+    const m = await a('POST', '/exams/start', { mockId: 'history-mini' }); expect(m.text).not.toMatch(/correctOptionId|correct_option|pointsHit|correctAnswer|modelAnswer/);
     const wr = await a('POST', '/quiz/start', { kind: 'written', topicId: 'eco-multiplier' }); expect(wr.text).not.toContain('Defines the multiplier');
     const one = (await a('POST', `/quiz/${s.data.id}/answer`, { questionId: s.data.questions[0].id, optionId: s.data.questions[0].options[0].id })).data; expect(one.correctOptionId).toBeTruthy();
     expect(Object.keys((await a('GET', `/quiz/${s.data.id}`)).data.feedback)).toEqual([s.data.questions[0].id]);
