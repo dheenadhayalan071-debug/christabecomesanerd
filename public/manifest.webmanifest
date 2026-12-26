@@ -1,0 +1,2 @@
+{ "name": "Christa Becomes a Nerd", "short_name": "Christa", "start_url": "/", "display": "standalone", "background_color": "#FBF5EB", "theme_color": "#FBF5EB",
+  "icons": [ { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }, { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" } ] }

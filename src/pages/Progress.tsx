@@ -1,0 +1,22 @@
+import { useQuery } from '@tanstack/react-query';
+import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Link } from 'react-router-dom';
+import { Bar, ErrorState, LinkButton, Loading } from '../components/ui';
+import { day, LEVEL_LABEL, pct, plural } from '../lib/utils';
+import { api } from '../services/api';
+import { Dot } from './Subject';
+
+export default function Progress() {
+  const q = useQuery({ queryKey: ['progress'], queryFn: api.progress });
+  if (q.error) return <ErrorState error={q.error} retry={() => void q.refetch()} />;
+  if (!q.data) return <Loading />;
+  const d = q.data;
+  if (!d.trend.length) return <div className="py-10"><h1 className="text-3xl font-bold">Progress</h1><p className="mt-3 max-w-prose text-muted">Your progress appears after your first quiz. It’s built from your answers, not from time spent in the app.</p><LinkButton to="/studio" className="mt-6">Go to today’s plan</LinkButton></div>;
+  return <div className="space-y-12"><h1 className="text-3xl font-bold">Progress</h1>
+    <section><h2 className="text-xl font-bold">Your scores over time</h2>{d.trend.length < 2 ? <p className="mt-2 text-muted">First result: {d.trend[0].pct}% on {d.trend[0].title}. One more quiz will start the line.</p> : <div className="mt-4 h-60" role="img" aria-label={`Scores over time: ${d.trend.map((t) => `${t.pct}%`).join(', ')}`}><ResponsiveContainer width="100%" height={240} minWidth={0}><LineChart data={d.trend.map((t, i) => ({ ...t, i: i + 1 }))} margin={{ left: -10, right: 8, top: 8 }}><CartesianGrid stroke="#e6dccf" vertical={false} /><XAxis dataKey="i" tick={{ fill: '#665a78', fontSize: 14 }} axisLine={false} tickLine={false} /><YAxis domain={[0, 100]} ticks={[0, 50, 100]} tickFormatter={(v) => `${v}%`} tick={{ fill: '#665a78', fontSize: 14 }} axisLine={false} tickLine={false} />
+      <Tooltip content={({ payload }) => payload?.[0] ? <div className="rounded-xl bg-ink px-3 py-2 text-sm text-white"><strong>{payload[0].payload.pct}%</strong> {payload[0].payload.title}<br />{day(payload[0].payload.at)}</div> : null} /><Line dataKey="pct" stroke="#654a99" strokeWidth={3} dot={{ r: 5, fill: '#f2b392', stroke: '#654a99', strokeWidth: 2 }} isAnimationActive={false} /></LineChart></ResponsiveContainer></div>}</section>
+    {d.gains.length > 0 && <section><h2 className="text-xl font-bold">Since your starting check</h2><ul className="mt-2 divide-y divide-line">{d.gains.map((g) => <li key={g.subject} className="flex justify-between py-3"><span className="font-semibold">{g.subject}</span><span className="tabular-nums">{g.before}% then, <strong>{g.now}% now</strong></span></li>)}</ul></section>}
+    <section><h2 className="text-xl font-bold">Accuracy by subject</h2><ul className="mt-3 space-y-4">{d.accuracy.map((a) => <li key={a.subjectId}><span className="mb-1.5 flex justify-between"><strong>{a.subject}</strong><span className="tabular-nums text-muted">{a.correct} of {a.total} correct</span></span><Bar value={pct(a.correct, a.total)} label={`${a.subject} ${pct(a.correct, a.total)}%`} className="h-3" /></li>)}</ul></section>
+    <section><h2 className="text-xl font-bold">Topics</h2><p className="mt-1 text-muted">A topic counts as mastered after at least five answers, on two different days, in more than one question style.</p><ul className="mt-3 divide-y divide-line">{d.topics.map((t) => <li key={t.id}><Link to={`/topic/${t.id}`} className="flex min-h-14 items-center gap-3 py-2"><Dot level={t.level} /><span className="flex-1"><strong className="block">{t.title}</strong><span className="text-[0.95rem] text-muted">{t.subjectName}, {plural(t.attempts, 'answer')}</span></span><span className="text-right"><strong className="block tabular-nums">{t.score}%</strong><span className="text-[0.95rem] text-muted">{LEVEL_LABEL[t.level]}</span></span></Link></li>)}</ul></section>
+    <section><h2 className="text-xl font-bold">Habits</h2><dl className="mt-2 divide-y divide-line">{[['Study days in the last 7', `${d.studyDays.length}`], ['Lessons finished', `${d.lessonsDone} of ${d.lessonsReady}`], ['Revision checks passed', `${d.revision.passed} of ${d.revision.total}`], ['Weak topics repaired', `${d.weakClosed}, ${d.weakOpen} still open`]].map(([k, v]) => <div key={k} className="flex justify-between py-3"><dt className="text-muted">{k}</dt><dd className="font-semibold">{v}</dd></div>)}</dl></section></div>;
+}
