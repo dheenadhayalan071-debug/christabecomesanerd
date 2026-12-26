@@ -63,7 +63,9 @@ export const ECO_GUIDES: Record<string, Guide> = {
     ]),
   'economics:2:6A': guide(
     ['ncert-eco-i1', 'ncert-eco-i2', 'ncert-eco-i2', 'ncert-eco-i2', 'ncert-eco-i2'],
-    ['Indian Economic Development, Chapter 1: Eve of Independence', 'Indian Economic Development, Chapter 2: Indian Economy 1950–1990', 'Indian Economic Development, Chapter 2: Agriculture', 'Indian Economic Development, Chapter 2: Industry and Trade', 'Indian Economic Development, Chapter 2: Trade Policy'],
+    // Topics 2–5 are sections of the same Chapter 2 PDF, so sharing its source
+    // ID is intentional. The refs distinguish sections 2.2–2.5 exactly.
+    ['Indian Economic Development, Chapter 1: Indian Economy on the Eve of Independence', 'Indian Economic Development, Chapter 2, Section 2.2: The Goals of Five Year Plans', 'Indian Economic Development, Chapter 2, Section 2.3: Agriculture', 'Indian Economic Development, Chapter 2, Section 2.4: Industry and Trade', 'Indian Economic Development, Chapter 2, Section 2.5: Trade Policy—Import Substitution'],
     'India’s development experience from independence to 1990 combined planning, public investment and protection of domestic sectors.',
     ['Colonial rule left low income, agricultural dependence and weak industry.', 'Five Year Plans pursued growth, modernisation, self-reliance and equity.', 'Land reforms, irrigation and high-yielding seeds changed agriculture.', 'IPR 1956 protected small-scale industry; trade policy later moved toward liberalisation.'],
     'A farmer using better seeds and irrigation can raise output, but benefits also depend on credit, markets and fair access to land and resources.',

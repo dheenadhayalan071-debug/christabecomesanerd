@@ -6,7 +6,7 @@ Checked 23 December 2026 on a local copy and in phone/desktop browser QA. Live N
 
 | Area | Result |
 | --- | --- |
-| Automated tests | 60 passed. Learning rules, internal account sessions, a full student journey, security, teacher review, source mappings, library publication, and the production database driver |
+| Automated tests | 61 passed. Learning rules, internal account sessions, a full student journey, security, teacher review, source mappings, library publication, and the production database driver |
 | Browser, 375 px and 1280 px | No problems found on the screens walked, including the expanded library, quizzes, tutor, and review screen |
 | Production build | `npm run build` passed typecheck, Vite, and the Vercel output packaging step |
 

@@ -29,7 +29,9 @@ export function buildSeed(opts: { transaction?: boolean } = {}): string {
     const upd = c.slice(1).map((x) => `${x}=excluded.${x}`).join(',');
     out.push(`insert into ${table}(${c.join(',')}) values\n${rows.map((r) => `(${r.map(lit).join(',')})`).join(',\n')}\non conflict (${c[0]}) do ${keep ? 'nothing' : `update set ${upd}`};`);
   };
-  ins('sources', 'id authority title url edition section academic_year accessed_at review_status', [...SOURCES, ...LIBRARY_SOURCES].map((x) => [x.id, x.authority, x.title, x.url, x.edition, x.section, '2026-27', x.accessedAt, 'approved']));
+  // New sources start pending. The one-time publication migration approves only
+  // its explicit built-in IDs; conflict updates never overwrite review_status.
+  ins('sources', 'id authority title url edition section academic_year accessed_at', [...SOURCES, ...LIBRARY_SOURCES].map((x) => [x.id, x.authority, x.title, x.url, x.edition, x.section, '2026-27', x.accessedAt]));
   ins('subjects', 'id name code academic_year theory_marks internal_marks paper_minutes internal_label identity_note official_exam_date sort source_id',
     SUBJECTS.map((x, i) => [x.id, x.name, x.code, '2026-27', x.theory, x.internal, x.minutes, x.internalLabel, x.identityNote, x.exam, i, x.source]));
 

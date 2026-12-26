@@ -13,7 +13,7 @@ The site and API run on Vercel. Neon holds the data, including Christa’s built
    | `AI_BASE_URL` | `https://api.groq.com/openai/v1` |
 
    Christa’s page needs no invite code or password. The internal teacher-session API remains separate from her landing page.
-4. **Deploy to production.** The build creates the tables, loads the lessons and ensures Christa’s profile exists. Every later release updates them and keeps teachers’ edits.
+4. **Deploy to production.** The build creates the tables, loads the lessons and ensures Christa’s profile exists. The one-time library migration approves only the explicit built-in IDs; later releases keep teachers’ edits and review decisions.
 5. **Content.** Christa opens the landing page and chooses **Open Christa’s studio**. Production shows students only approved lessons. To let her use unchecked lessons, which stay labelled, run this in Neon’s SQL editor:
 
    ```sql

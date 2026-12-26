@@ -26,7 +26,10 @@ curriculum and textbook pages; the app does not republish textbook text.
   explicitly says **Textbook for Class XI**, Reprint 2026-27. CBSE prescribes that
   book in the Class XII Economics course. The citations therefore say both:
   Class XI textbook; prescribed in Class XII CBSE Economics. The `keec101`–`keec108`
-  files are not relabelled as a separately published Class XII book.
+  files are not relabelled as a separately published Class XII book. In CBSE
+  unit 6A, the plans, agriculture, industry and trade topics all cite sections
+  2.2–2.5 of `keec102.pdf`; sharing `ncert-eco-i2` is intentional, while the
+  lesson's `source_ref` identifies the exact section.
 - [Themes in Indian History Part I](https://ncert.nic.in/textbook/pdf/lehs1ps.pdf),
   [Part II](https://ncert.nic.in/textbook/pdf/lehs2ps.pdf), and
   [Part III](https://ncert.nic.in/textbook/pdf/lehs3ps.pdf) are Class XII books.

@@ -34,6 +34,25 @@ beforeAll(async () => { db = await localDb(); }, 60_000);
 afterAll(async () => { await db?.close(); });
 
 describe('library publication boundary', () => {
+  it('uses precise section refs when topics share the economics Chapter 2 PDF', async () => {
+    const rows = await db.query(`select topic_id, source_id, source_ref from lessons
+      where topic_id like 'economics-b2-c6a-%' order by topic_id`);
+    const byTopic = Object.fromEntries(rows.map((x) => [x.topic_id, x]));
+    expect(byTopic['economics-b2-c6a-economic-system-and-goals-of-five-year-plans']).toMatchObject({
+      source_id: 'ncert-eco-i2', source_ref: 'Indian Economic Development, Chapter 2, Section 2.2: The Goals of Five Year Plans',
+    });
+    expect(byTopic['economics-b2-c6a-agriculture-reforms-and-the-new-strategy']).toMatchObject({
+      source_id: 'ncert-eco-i2', source_ref: 'Indian Economic Development, Chapter 2, Section 2.3: Agriculture',
+    });
+    expect(byTopic['economics-b2-c6a-industry-ipr-1956-and-small-scale-industry']).toMatchObject({
+      source_id: 'ncert-eco-i2', source_ref: 'Indian Economic Development, Chapter 2, Section 2.4: Industry and Trade',
+    });
+    expect(byTopic['economics-b2-c6a-foreign-trade-policy']).toMatchObject({
+      source_id: 'ncert-eco-i2', source_ref: 'Indian Economic Development, Chapter 2, Section 2.5: Trade Policy—Import Substitution',
+    });
+    expect(source('ncert-eco-i2')?.url).toBe('https://ncert.nic.in/textbook/pdf/keec102.pdf');
+  });
+
   it('has a complete built-in library and valid source references', async () => {
     const [counts] = await db.query(`select
       (select count(*)::int from topics) as topics,
@@ -82,10 +101,13 @@ describe('library publication boundary', () => {
     });
   });
 
-  it('leaves pending content pending when the seed runs again', async () => {
+  it('leaves pending content and source decisions intact when the seed runs again', async () => {
     await db.query(`update lessons set review_status='pending' where id='les-eco-money'`);
+    await db.query(`update sources set review_status='pending', title='Teacher title' where id='ncert-eco-i1'`);
     await db.raw.exec(buildSeed());
-    const [row] = await db.query(`select review_status from lessons where id='les-eco-money'`);
-    expect(row.review_status).toBe('pending');
+    const [lesson] = await db.query(`select review_status from lessons where id='les-eco-money'`);
+    const [src] = await db.query(`select review_status, title from sources where id='ncert-eco-i1'`);
+    expect(lesson.review_status).toBe('pending');
+    expect(src).toMatchObject({ review_status: 'pending', title: source('ncert-eco-i1')?.title });
   });
 });
